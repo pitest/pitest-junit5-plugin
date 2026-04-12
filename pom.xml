@@ -17,11 +17,11 @@
 		<revision>1.0.0-SNAPSHOT</revision>
 
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-		<maven.compiler.source>1.8</maven.compiler.source>
-		<maven.compiler.target>1.8</maven.compiler.target>
+		<maven.compiler.source>17</maven.compiler.source>
+		<maven.compiler.target>17</maven.compiler.target>
 		<assertj.version>3.14.0</assertj.version>
-		<junit.platform.version>1.9.2</junit.platform.version>
-		<junit.version>5.9.2</junit.version>
+		<junit.platform.version>6.0.3</junit.platform.version>
+		<junit.version>6.0.3</junit.version>
 		<mockito.version>2.7.6</mockito.version>
 		<pitest.version>1.15.2</pitest.version>
 		<cucumber.version>5.0.0</cucumber.version>
