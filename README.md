@@ -1,6 +1,6 @@
-# JUnit 5 Plugin 
+# JUnit 5 Plugin
 
-Adds support to pitest for JUnit 5 platform test engines, e.g. Jupiter, Cucumber, or Spock.
+Adds support to pitest for JUnit 5 and JUnit 6 platform test engines, e.g. Jupiter, Cucumber, or Spock.
 
 ## Versions
 
@@ -11,6 +11,46 @@ Adds support to pitest for JUnit 5 platform test engines, e.g. Jupiter, Cucumber
 Adds support for Quarkus 3.22.x and above.
 
 Requires pitest 1.19.4 or above.
+
+## JUnit 6 / Spring Boot 4 compatibility
+
+Version 1.2.3 is compatibility-tested with JUnit 6 and Spring Boot 4:
+
+- JUnit 6.1.3
+- Spring Boot 4.0.11 and 4.2.1
+- PIT 1.31.1
+- Maven 3.10.3 and Gradle 9.9.4
+- JDK 17 and JDK 25
+
+No plugin code change is required: the plugin uses the JUnit Platform launcher
+provided at runtime by `pitest-maven` or `gradle-pitest-plugin`.
+
+### Gradle users with Spring Boot 4
+
+If your Gradle project uses Spring's `io.spring.dependency-management` plugin,
+use `gradle-pitest-plugin` **1.20.0+**, which contains the launcher
+auto-detection fix from
+[gradle-pitest-plugin #404](https://github.com/szpak/gradle-pitest-plugin/pull/404)
+(recorded in its changelog under `1.20.0 - Unreleased`).
+
+With `gradle-pitest-plugin` 1.19.0, add the launcher explicitly or disable
+automatic launcher addition and add it manually:
+
+```groovy
+dependencies {
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+```
+
+```groovy
+pitest {
+    addJUnitPlatformLauncher = false
+}
+```
+
+Maven and Spring Boot 4 compatibility fixtures are in
+[`compatibility-tests/`](compatibility-tests/README.md) and are run by the
+`junit6-compatibility` workflow.
 
 ## Older Versions
 
@@ -48,12 +88,12 @@ To activate the plugin it must be placed on the classpath of the pitest tool (**
       <plugin>
         <groupId>org.pitest</groupId>
         <artifactId>pitest-maven</artifactId>
-        <version>1.18.2</version>
+        <version>1.31.1</version>
         <dependencies>
           <dependency>
             <groupId>org.pitest</groupId>
             <artifactId>pitest-junit5-plugin</artifactId>
-            <version>1.2.2</version>
+            <version>1.2.3</version>
           </dependency>
         </dependencies>
       </plugin>
@@ -66,13 +106,13 @@ For Pitest configuration options, have a look at http://pitest.org/quickstart/ma
 ```
 plugins {
     id 'java'
-    id 'info.solidsoft.pitest' version '1.15.0'
+    id 'info.solidsoft.pitest' version '1.19.0'
 }
 
 pitest {
     //adds dependency to org.pitest:pitest-junit5-plugin and sets "testPlugin" to "junit5"
-    junit5PluginVersion = '1.2.2'
-    pitestVersion = '1.18.2'
+    junit5PluginVersion = '1.2.3'
+    pitestVersion = '1.31.1'
     // ...
 }
 ```

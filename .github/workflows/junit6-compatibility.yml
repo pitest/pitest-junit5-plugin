@@ -1,0 +1,68 @@
+name: JUnit 6 compatibility
+
+on:
+  push:
+    branches:
+      - master
+  pull_request:
+    branches-ignore:
+      - release
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  junit6:
+    name: JDK ${{ matrix.java }} / ${{ matrix.fixture }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - java: 17
+            fixture: plain-junit6
+            pom: compatibility-tests/maven/plain-junit6/pom.xml
+            report: compatibility-tests/maven/plain-junit6/target/pit-reports/mutations.xml
+            extra: ""
+          - java: 25
+            fixture: plain-junit6
+            pom: compatibility-tests/maven/plain-junit6/pom.xml
+            report: compatibility-tests/maven/plain-junit6/target/pit-reports/mutations.xml
+            extra: ""
+          - java: 17
+            fixture: spring-boot-4.0.11
+            pom: compatibility-tests/maven/spring-boot4/pom.xml
+            report: compatibility-tests/maven/spring-boot4/target/pit-reports/mutations.xml
+            extra: "-Dspring-boot.version=4.0.11"
+          - java: 25
+            fixture: spring-boot-4.0.11
+            pom: compatibility-tests/maven/spring-boot4/pom.xml
+            report: compatibility-tests/maven/spring-boot4/target/pit-reports/mutations.xml
+            extra: "-Dspring-boot.version=4.0.11"
+          - java: 17
+            fixture: spring-boot-4.2.1
+            pom: compatibility-tests/maven/spring-boot4/pom.xml
+            report: compatibility-tests/maven/spring-boot4/target/pit-reports/mutations.xml
+            extra: "-Dspring-boot.version=4.2.1"
+          - java: 25
+            fixture: spring-boot-4.2.1
+            pom: compatibility-tests/maven/spring-boot4/pom.xml
+            report: compatibility-tests/maven/spring-boot4/target/pit-reports/mutations.xml
+            extra: "-Dspring-boot.version=4.2.1"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up JDK ${{ matrix.java }}
+        uses: actions/setup-java@v4
+        with:
+          java-version: ${{ matrix.java }}
+          distribution: temurin
+          cache: maven
+      - name: Run compatibility fixture
+        run: |
+          mvn -B -f "${{ matrix.pom }}" \
+            ${{ matrix.extra }} \
+            verify org.pitest:pitest-maven:mutationCoverage
+      - name: Verify PIT report
+        run: python3 compatibility-tests/verify_pit_report.py "${{ matrix.report }}"
