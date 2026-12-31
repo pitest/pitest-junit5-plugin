@@ -1,6 +1,7 @@
 ### Maven ###
 dependency-reduced-pom.xml
 /target/
+compatibility-tests/**/target/
 .flattened-pom.xml
 
 ### STS ###
